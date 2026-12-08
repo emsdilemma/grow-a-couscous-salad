@@ -11,24 +11,14 @@ const characterGUI = [
             `Press e inside the clock tower to see what time it is!
             <br/><br/>
             It can help you plan your crops and track how long they've been growing.`,
+            `The clock tower counts in days, hours, and minutes.`,
             `The store regularly restocks. Make sure to check it from time to time for new crops to grow!`,
+            `Harvest only when your crops are fully grown! This ensures your yield is the highest and guarantees you will have a harvest.`,
+            `Harvesting before a crop is fully grown <i>is</i> possible - but you risk not getting anything at all.
+            <br/><br/>
+            There is only 30% chance you will harvest anything between growth stages 1-3.`,
         ],
     },
-    {
-        author: "2mma",
-        dialogue: [
-            `But after all it's better to ask for the earth than to take it.`,
-        ],
-    },
-    {
-        author: "emma",
-        dialogue: [
-            `The Communist Party does not fear criticism because we are Marxists, 
-        the truth is on our side, and the basic masses, the workers and peasants, 
-        are on our side.`,
-        ],
-    },
-    { author: "4mma", dialogue: `Consider it not so deeply.` },
 ]
 
 //------------functions------------
@@ -43,11 +33,9 @@ function collidedWithCharacter() {
                 )
             }
         }
-    }
-    else {
+    } else {
         interactionPressed = false
     }
-
 }
 
 function renderCharacterDialogue(dialogueOption) {

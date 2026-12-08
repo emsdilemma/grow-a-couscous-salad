@@ -1,0 +1,69 @@
+<!doctype html>
+
+<head>
+    <title>Project Couscous - Game</title>
+</head>
+
+<body style="display: grid; grid-template-columns: repeat(4, 1fr);">
+    <div>
+        <div><a href="/overlay_testing/index.html" id="overlayTestingButton" style="display: none"></a></div>
+        <div style="width: fit-content; height: auto; padding: 10px 20px; border: 2px solid gray;">
+            <button id="saveButton" style="
+            display: block;
+            width: 100px;
+            height: 20px;
+            ">
+                Save
+            </button>
+            <hr>
+            <input id="loadInput" type="file" accept=".ccs" style="
+            display: block;
+            width: 200px;
+            height: 30px;
+            " />
+            <button id="loadButton" style="
+            display: block;
+            width: 100px;
+            height: 20px;
+            ">
+                Load
+            </button>
+            <small id="loadFileWarn"></small>
+        </div>
+    </div>
+    <div style="
+        display: flex;
+        margin-left: 10%;
+        justify-content: left;
+        align-content: center;
+        font-family: monospace;
+        grid-column: span 3;
+    ">
+        <div id="overlay" style="
+            display: block;
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border: 1px solid black;
+        ">
+        </div>
+        <canvas id="gameCanvas" width="500" height="500" style="image-rendering: pixelated;"></canvas>
+    </div>
+    <div id="debugBar"></div>
+    <script src="/functions/saveload.js"></script>
+    <script src="/functions/clock.js"></script>
+    <script src="/functions/placePlaces.js"></script>
+
+    <script src="/functions/player.js"></script>
+    <script src="/functions/store.js"></script>
+    <script src="/functions/character.js"></script>
+    <script src="/functions/farm.js"></script>
+    <script src="/functions/merchant.js"></script>
+
+
+    <script src="/functions/inventory.js"></script>
+
+    <script src="/functions/drawScreen.js"></script>
+    <!--put last-->
+    <script src="game.js"></script>
+</body>

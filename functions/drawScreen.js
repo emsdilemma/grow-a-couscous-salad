@@ -1,98 +1,193 @@
 //------------vars------------
 var stockedNotif = false
 
+// define paths
+paths = [
+    [40, 0, 12, "d"],
+    [40, 120, 12, "a"],
+    [240, 130, 3, "d"],
+    [400, 130, 8, "d"],
+]
+const pathColour = "#3d2d13"
+const pathWidth = 40
+
+var lastCameraX = undefined
+var lastCameraY = undefined
+
 //------------functions------------
 function drawScreen() {
-    // clear previous frame
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-
     // draw bg
     ctx.fillStyle = "#222222"
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillRect(0, 0, WORLD_X, WORLD_Y)
+
+    // draw paths
+    for (let i = 0; i < paths.length; i++) {
+        thisPath = paths[i]
+        ctx.fillStyle = pathColour
+
+        if (thisPath[3] == "d") {
+            ctx.fillRect(
+                thisPath[0],
+                thisPath[1],
+                pathWidth,
+                thisPath[2] * pathWidth
+            )
+        } else if (thisPath[3] == "a") {
+            ctx.fillRect(
+                thisPath[0],
+                thisPath[1],
+                thisPath[2] * pathWidth,
+                pathWidth
+            )
+        }
+    }
 
     // draw places BEHIND player
-    for (let i = 0; i < places.length; i++) {
-        currentPlace = places[i]
-        ctx.fillStyle = currentPlace.colour
+    for (let j = 0; j < places.length; j++) {
+        currentPlaceDrawing = places[j]
+        ctx.fillStyle = currentPlaceDrawing.colour
         ctx.fillRect(
-            currentPlace.x,
-            currentPlace.y,
-            currentPlace.width,
-            currentPlace.height
+            currentPlaceDrawing.x,
+            currentPlaceDrawing.y,
+            currentPlaceDrawing.width,
+            currentPlaceDrawing.height
         )
+
+        if (currentPlaceDrawing.selected && currentPlaceDrawing.type !== "store1" && currentPlaceDrawing.type !== "store2") {
+            ctx.strokeStyle = "#eeeeee"
+            ctx.lineWidth = 2
+            ctx.strokeRect(currentPlaceDrawing.x, currentPlaceDrawing.y, currentPlaceDrawing.width, currentPlaceDrawing.height)
+        }
+        else if (currentPlaceDrawing.type === "farm") {
+            ctx.strokeStyle = "#222222"
+            ctx.lineWidth = 1
+            ctx.strokeRect(currentPlaceDrawing.x, currentPlaceDrawing.y, currentPlaceDrawing.width, currentPlaceDrawing.height)
+        }
     }
 
-    let store = places.find((place) => place.type === "store")
-    
-    if (storeStocked && !stockedNotif) {
-        stockedNotif = true
-    }
-    if (stockedNotif && storeOpened) {
-        stockedNotif = false
-    }
-    
-    if (stockedNotif) {
-        ctx.fillStyle = "#cc00bb"
-        ctx.fillRect(
-            store.x + store.width - 20,
-            store.y + store.height - 20,
-            20,
-            20
-        )
+    /*if (cameraX !== lastCameraX || cameraY !== lastCameraY) {
+        lastCameraX = cameraX
+        lastCameraY = cameraY
+
+        grid.clearRect(0, 0, 500, 500)
+        grid.save()
+        grid.translate(-cameraX, -cameraY)
+
+        // draw tiling grid 20x20
+        grid.strokeStyle = "#ff0000"
+        for (let i = cameraX; i < (cameraX + 500) * 20; i += 20) {
+            for (let j = cameraY; j < (cameraY + 500) * 20; j += 20) {
+                grid.strokeRect(i, j, 20, 20)
+            }
+        }
+
+        grid.restore()
+    }*/
+
+    // draw stores and stocked notif
+    for (const storeName in stores) {
+        const store = stores[storeName]
+        drawStockedNotif(store, storeName)
     }
 
     // draw player
     ctx.fillStyle = player.colour
     ctx.fillRect(player.x, player.y, player.width, player.width)
+}
 
-    // draw places IN FRONT of player
+function drawClock() {
+    let clockCentreX = 250
+    let clockCentreY = 250
 
-    if (readClockTower && collided) {
-        let clockCentreX = 250
-        let clockCentreY = 250
+    // draw clock
+    ctx.beginPath()
+    ctx.arc(clockCentreX, clockCentreY, 200, 0, 2 * Math.PI)
+    ctx.strokeStyle = "white"
+    ctx.lineWidth = 10
+    ctx.stroke()
+    ctx.fillStyle = "#414f4f"
+    ctx.fill()
 
-        // draw clock
-        ctx.beginPath()
-        ctx.arc(clockCentreX, clockCentreY, 200, 0, 2 * Math.PI)
-        ctx.strokeStyle = "white"
-        ctx.lineWidth = 10
-        ctx.stroke()
-        ctx.fillStyle = "#414f4f"
-        ctx.fill()
+    // draw notches
+    ctx.lineWidth = 5
+    ctx.strokeStyle = "white"
+    ctx.beginPath()
 
-        // draw notches
-        ctx.lineWidth = 5
-        ctx.strokeStyle = "white"
-        ctx.beginPath()
+    // U and R
+    ctx.moveTo(250, 50)
+    ctx.lineTo(250, 100)
+    ctx.moveTo(450, 250)
+    ctx.lineTo(400, 250)
 
-        // U and R
-        ctx.moveTo(250, 50)
-        ctx.lineTo(250, 100)
-        ctx.moveTo(450, 250)
-        ctx.lineTo(400, 250)
+    // D and L
+    ctx.moveTo(250, 450)
+    ctx.lineTo(250, 400)
+    ctx.moveTo(50, 250)
+    ctx.lineTo(100, 250)
 
-        // D and L
-        ctx.moveTo(250, 450)
-        ctx.lineTo(250, 400)
-        ctx.moveTo(50, 250)
-        ctx.lineTo(100, 250)
+    ctx.stroke()
 
-        ctx.stroke()
+    // draw hand
+    clockHandAngle = (baseTime % 360) - 90
 
-        // draw hand
-        clockHandAngle = (baseTime % 360) - 90
+    ctx.save()
+    ctx.translate(clockCentreX, clockCentreY)
+    ctx.rotate((clockHandAngle * Math.PI) / 180)
+    ctx.fillStyle = "#ffff48"
+    ctx.fillRect(-3, -2.5, 180, 5)
+    ctx.restore()
 
-        ctx.save()
-        ctx.translate(clockCentreX, clockCentreY)
-        ctx.rotate((clockHandAngle * Math.PI) / 180)
-        ctx.fillStyle = "#ffff48"
-        ctx.fillRect(-3, -2.5, 180, 5)
-        ctx.restore()
+    // draw pin
+    ctx.beginPath()
+    ctx.arc(clockCentreX, clockCentreY, 2, 0, 2 * Math.PI)
+    ctx.fillStyle = "black"
+    ctx.fill()
 
-        // draw pin
-        ctx.beginPath()
-        ctx.arc(clockCentreX, clockCentreY, 2, 0, 2 * Math.PI)
-        ctx.fillStyle = "black"
-        ctx.fill()
+    overlayUI += `
+        <div style="
+            display: flex;
+            position: absolute;
+            color: white;
+            font-size: 18px;
+            padding: 10px 0px;
+            top: 250px;
+            width: 500px;
+            justify-content: center;
+        ">
+            <p style="
+                border: 2px solid #8f8f8f;
+                background-color: #acab8b9b;
+                width: 100px;
+                text-align: center;
+                margin-top: 0px;
+                margin-bottom: 0px;
+                padding: 3px 15px;
+            ">
+                ${day}:${hour}:${formattedMinute}
+            </p>
+        </div>`
+}
+
+function drawStockedNotif(thisStore, thisStoreName) {
+    const thisStoreTemplate = placesTemplate.find(
+        (places) => places.type === thisStoreName
+    )
+    if (thisStoreTemplate) {
+        if (thisStore.stocked && !thisStore.stockedNotif) {
+            thisStore.stockedNotif = true
+        }
+        if (thisStore.stockedNotif && thisStore.opened) {
+            thisStore.stockedNotif = false
+        }
+
+        if (thisStore.stockedNotif) {
+            ctx.fillStyle = "#cc00bb"
+            ctx.fillRect(
+                thisStoreTemplate.x + thisStoreTemplate.width - 20,
+                thisStoreTemplate.y + thisStoreTemplate.height - 20,
+                20,
+                20
+            )
+        }
     }
 }

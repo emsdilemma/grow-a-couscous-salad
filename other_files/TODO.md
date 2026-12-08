@@ -1,5 +1,7 @@
 # TODO
 ---
+*Date is since last major update*
+
 **03/11/2026**
 - [x] Make basic background with "places"
   ~~- [ ] Could be all svgs?~~
@@ -33,8 +35,22 @@
   - [x] Add graphic to show update
 
 **12/11/2026**
-- [ ] Add different parts of the village/travel
-
+- [x] Add harvesting
+- [x] Add money
+  - [x] Add no money flash
+- [x] Add inventory reordering
+- [x] Add digital clock display on face
+- [x] Add selling crops
+  - [x] Add no item to sell flash
+- [x] Default to hand if held item is gone
+- [x] Add multiple stores
+- [x] Scroll world
+- [x] Add save game state
+  - [x] Add save and load files
+- [x] Add different parts of the village/travel
+- [x] Add building entrances
+- [] Change player target to be in front
+  - [x] Add highlight current targetted farm
 
 **PLANNED**
 - [ ] Cross-pollinating

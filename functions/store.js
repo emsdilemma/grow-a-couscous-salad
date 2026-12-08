@@ -1,26 +1,39 @@
 //------------vars------------
 var interactionPressed = false
-var storeOpened = false
 
-var productIds = 0
+var universalProductIds = 0
 
-var storeStocked = false
+var store1Stocked = false
+var store2Stocked = false
 
-// init GUI
-const storeGUI = [
+var thisStore = ""
 
-]
-
-const storeItems = [
-    "potatoes", "pepper seeds", "persimmon seeds", "carrots"
-]
+// init stores
+var stores = {
+    store1: {
+        stockingItems: ["potatoes", "garlic"],
+        sellingItems: [],
+        stocked: false,
+        emptyShelves: 0,
+        stockedNotif: false,
+        opened: false,
+    },
+    store2: {
+        stockingItems: ["ginger", "asparagus"],
+        sellingItems: [],
+        stocked: false,
+        emptyShelves: 0,
+        stockedNotif: false,
+        opened: false,
+    }
+}
 
 //------------functions------------
-function collidedWithStore() {
-    if (keys.e || (storeOpened && keys.escape)) {
+function collidedWithStore(thisStore) {
+    if (keys.e || (thisStore.opened && keys.escape)) {
         if (!interactionPressed) {
             interactionPressed = true
-            storeOpened = !storeOpened
+            thisStore.opened = !thisStore.opened
         }
     } else {
         interactionPressed = false
@@ -28,6 +41,10 @@ function collidedWithStore() {
 }
 
 function renderStore() {
+    const storeName = currentCollidedPlace.type
+    thisStore = stores[storeName]
+    const thisStoreItems = thisStore.sellingItems
+
     overlayUI += `
         <div style="
             width:500px; justify-content: center; display: flex;">
@@ -46,14 +63,16 @@ function renderStore() {
                     grid-template-columns: repeat(3, 1fr);
                     grid-template-rows: repeat(3, auto);
                 ">
-                    ${storeGUI.map(getAllItems).join("")}
+                    ${thisStoreItems
+                        .map((item) => getAllItems(item, storeName))
+                        .join("")}
                 </div>
             </div>
         </div>
         `
 }
 
-function getAllItems(item) {
+function getAllItems(item, storeName) {
     if (item.quantity != "out of stock!") {
         return `
             <div style="display: grid; grid-template-rows: subgrid; grid-row: span 3">
@@ -65,7 +84,7 @@ function getAllItems(item) {
                 <p style="margin-top: 0;">₼${parseFloat(item.price).toFixed(2)}</p>
                 <button
                     style="background-color: #0cbb00; color: white"
-                    onclick="addToPlayerInventory('${item.item}', ${item.quantity}, ${item.productId})"
+                    onclick="addToPlayerInventory('${item.item}', ${item.quantity}, ${item.productId}, ${item.price}, '${storeName}')"
                 >
                     buy
                 </button>
@@ -90,40 +109,44 @@ function getAllItems(item) {
 }
 
 function stockStore() {
-    for (let i = 0; i < storeGUI.length; i++) {
-        if (storeGUI[i].item.length === 0) {
-            storeEmptyShelves++
+    stockStorePushNewItems(stores.store1)
+    stockStorePushNewItems(stores.store2)
+}
+
+function stockStorePushNewItems(thisStore) {
+    for (let i = 0; i < thisStore.stockingItems.length; i++) {
+        if (thisStore.sellingItems.length === 0) {
+            thisStore.emptyShelves++
         }
     }
 
     var probabilityStockStore = Math.random()
-    emptyIndex = storeGUI.findIndex(product => product.item === "")
-    if ((probabilityStockStore <= 0.02 && emptyIndex >= 0)) {
-        storeGUI.splice(emptyIndex, 1)
-        
-        storeGUI.splice(emptyIndex, 0, {
-            item: storeItems[Math.floor(Math.random() * storeItems.length)],
+    var thisStoreEmptyIndex = thisStore.sellingItems.findIndex(product => product.item === "")
+
+    if ((probabilityStockStore <= 0.13 && thisStoreEmptyIndex >= 0)) {
+        thisStore.sellingItems.splice(thisStoreEmptyIndex, 1, {
+            item: thisStore.stockingItems[Math.floor(Math.random() * thisStore.stockingItems.length)],
             price: Math.floor(Math.random() * 500) / 100,
             quantity: Math.floor(Math.random() * 9) + 1,
-            productId: productIds
+            productId: universalProductIds
         })
-        productIds++
+        universalProductIds++
 
-        storeStocked = true
+        thisStore.stocked = true
     }
-    else if (storeGUI.length <= 5 && probabilityStockStore <= 0.3){
-        storeGUI.push({
-            item: storeItems[Math.floor(Math.random() * storeItems.length)],
+    else if (thisStore.sellingItems.length <= 5 && probabilityStockStore <= 0.3){
+        thisStore.sellingItems.push({
+            item: thisStore.stockingItems[Math.floor(Math.random() * thisStore.stockingItems.length)],
             price: Math.floor(Math.random() * 500) / 100,
             quantity: Math.floor(Math.random() * 9) + 1,
-            productId: productIds
+            productId: universalProductIds
         })
-        productIds++
+        universalProductIds++
 
-        storeStocked = true
+        thisStore.stocked = true
     }
     else {
-        emptyIndex = -1
-        storeStocked = false
+        thisStoreEmptyIndex = -1
+        thisStore.stocked = false
     }
 }

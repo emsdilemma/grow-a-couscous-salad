@@ -1,0 +1,98 @@
+body {
+    font-family: monospace;
+    padding: 0 2vw;
+
+    background-color: #ffe9bf;
+    background-image: linear-gradient(135deg, rgba(31, 207, 93, 0.35) 25%, transparent 25%), linear-gradient(225deg, rgba(161, 255, 194, 0.3) 25%, transparent 25%);
+    background-size: 50px 50px;
+    background-position: 0 0, 25px 0;
+}
+
+h2 {
+    font-size: 80px;
+}
+
+h3 {
+    font-size: 40px;
+}
+
+hr {
+    margin: 30px 0;
+}
+
+ul, li, p{
+    font-size: 20px;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+}
+
+.header-L {
+    grid-column: span 16;
+}
+
+.header-R {
+    display: flex;
+    grid-column: span 4;
+    
+    align-items: first baseline;
+    justify-content: center;
+
+    margin-top: 66.4px;
+}
+
+.header-R a {
+    margin-top: 20px;
+    padding: 15px 40px;
+
+    font-family: monospace;
+    font-size: 25px;
+    font-weight: 800;
+
+    background-color: #f0c590;
+    color: #07d600;
+
+    border: 2px outset #a9a9a9;
+    border-radius: 25px;
+
+    text-align: center;
+    align-content: center;
+}
+
+.header-R a:hover {
+    border-color: #808080;
+}
+
+.couscous-title {
+    margin-bottom: 30px;
+}
+
+.headline {
+    font-size: 20px;
+    padding-left: 80px;
+    line-height: 50px;
+}
+
+.headline-first {
+    font-size: 30px;
+}
+
+.disclaimer {
+    font-size: 20px;
+    border: 1.5px dashed grey;
+    width: 65vw;
+    margin: 50px;
+    padding: 10px 30px;
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 50px;
+}
+
+.media-grid img{
+    width: 80%;
+}
