@@ -7,6 +7,9 @@ var player = {
     speed: 1,
     colour: "#ff0000",
     shape: "square",
+    facing: "east",
+    xMultiplier: 1,
+    yMultiplier: 1,
 }
 
 var collided = false
@@ -28,7 +31,7 @@ function tryUpdateMovement(dx, dy) {
         ) {
             return
         }
-        
+
         // CHANGE COLLISION CHECK TO BE BY STEP - IF PLAYER SPEED = 5,
         // CHECK THAT EVERY MOVEMENT FROM X=0 TO X=5 IS VALID
     }
@@ -38,12 +41,71 @@ function tryUpdateMovement(dx, dy) {
 }
 
 function updateMovement() {
-    if ((keys.w || keys["arrowup"]) && player.y > 0) tryUpdateMovement(0, -player.speed)
-    if ((keys.s || keys["arrowdown"]) && player.y < WORLD_Y - player.width)
-        tryUpdateMovement(0, player.speed)
-    if ((keys.a || keys["arrowleft"]) && player.x > 0) tryUpdateMovement(-player.speed, 0)
-    if ((keys.d || keys["arrowright"]) && player.x < WORLD_X - player.width)
-        tryUpdateMovement(player.speed, 0)
+    if (
+        ((keys.w && keys.d) || (keys["arrowright"] && keys["arrowup"])) &&
+        player.x < WORLD_X - player.width &&
+        player.y > 0
+    ) {
+        tryUpdateMovement(0.7071, -0.7071)
+        player.facing = "northeast"
+        player.xMultiplier = 0.7071
+        player.yMultiplier = 0.7071
+    } else if (
+        ((keys.s && keys.d) || (keys["arrowdown"] && keys["arrowright"])) &&
+        player.y < WORLD_Y - player.width &&
+        player.x < WORLD_X - player.width
+    ) {
+        tryUpdateMovement(0.7071, 0.7071)
+        player.facing = "southeast"
+        player.xMultiplier = 0.7071
+        player.yMultiplier = -0.7071
+    } else if (
+        ((keys.a && keys.s) || (keys["arrowleft"] && keys["arrowdown"])) &&
+        player.y < WORLD_Y - player.width &&
+        player.x > 0
+    ) {
+        tryUpdateMovement(-0.7071, 0.7071)
+        player.facing = "southwest"
+        player.xMultiplier = -0.7071
+        player.yMultiplier = -0.7071
+    } else if (
+        ((keys.w && keys.a) || (keys["arrowup"] && keys["arrowleft"])) &&
+        player.x > 0 &&
+        player.y < WORLD_Y - player.width
+    ) {
+        tryUpdateMovement(-0.7071, -0.7071)
+        player.facing = "northwest"
+        player.xMultiplier = -0.7071
+        player.yMultiplier = 0.7071
+    } else {
+        if ((keys.w || keys["arrowup"]) && player.y > 0) {
+            tryUpdateMovement(0, -player.speed)
+            player.facing = "north"
+            player.yMultiplier = 1
+            player.xMultiplier = 0
+        } else if (
+            (keys.d || keys["arrowright"]) &&
+            player.x < WORLD_X - player.width
+        ) {
+            tryUpdateMovement(player.speed, 0)
+            player.facing = "east"
+            player.xMultiplier = 1
+            player.yMultiplier = 0
+        } else if (
+            (keys.s || keys["arrowdown"]) &&
+            player.y < WORLD_Y - player.width
+        ) {
+            tryUpdateMovement(0, player.speed)
+            player.facing = "south"
+            player.yMultiplier = -1
+            player.xMultiplier = 0
+        } else if ((keys.a || keys["arrowleft"]) && player.x > 0) {
+            tryUpdateMovement(-player.speed, 0)
+            player.facing = "west"
+            player.xMultiplier = -1
+            player.yMultiplier = 0
+        }
+    }
 }
 
 function playerCollision() {
@@ -54,15 +116,16 @@ function playerCollision() {
     for (let i = 0; i < places.length; i++) {
         const place = places[i]
         if (
-            player.x + player.width >= place.x &&
-            player.x <= place.x + place.width &&
-            player.y + player.width >= place.y &&
-            player.y <= place.y + place.height
+            aimDot.x >= place.x &&
+            aimDot.x <= place.x + place.width &&
+            aimDot.y >= place.y &&
+            aimDot.y <= place.y + place.height
         ) {
             currentCollidedPlace = place
             collided = true
 
-            if (currentCollidedPlace.type !== "wall") currentCollidedPlace.selected = true
+            if (currentCollidedPlace.type !== "wall")
+                currentCollidedPlace.selected = true
 
             if (currentCollidedPlace.type === "character") {
                 collidedWithCharacter()
@@ -100,6 +163,7 @@ function checkPlayerInsidePlace() {
         player.y + player.width > currentCollidedPlace.y &&
         player.y < currentCollidedPlace.y + currentCollidedPlace.height
     ) {
+        showAimDot = false
         if (
             currentCollidedPlace.type === "store1" ||
             currentCollidedPlace.type === "store2"

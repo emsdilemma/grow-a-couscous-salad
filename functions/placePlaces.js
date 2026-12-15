@@ -90,6 +90,46 @@ const walls = [
         height: 70,
         x: 215,
         y: 235,
+    },
+    {
+        type: "wall",
+        color: "#0088ff",
+        width: 15,
+        height: 5,
+        x: 385,
+        y: 435,
+    },
+    {
+        type: "wall",
+        color: "#0088ff",
+        width: 40,
+        height: 5,
+        x: 440,
+        y: 435,
+    },
+    {
+        type: "wall",
+        colour: "#0088ff",
+        width: 5,
+        height: 60,
+        x: 380,
+        y: 435,
+    },
+    {
+        type: "wall",
+        colour: "#0088ff",
+        width: 95,
+        height: 5,
+        x: 385,
+        y: 490,
+    },
+    {
+        type: "wall",
+        colour: "#0088ff",
+        width: 5,
+        height: 60,
+        x: 480,
+        y: 435,
     }
 ]
 

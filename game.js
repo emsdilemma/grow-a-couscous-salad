@@ -19,8 +19,8 @@ const overlay = document.getElementById("overlay")
 var overlayUI = ""
 var lastOverlayUI = null
 
-const WORLD_X = 10000
-const WORLD_Y = 10000
+const WORLD_X = 500 //10000
+const WORLD_Y = 500 //10000
 
 var cameraX = 0
 var cameraY = 0
@@ -123,6 +123,9 @@ function scrollCamera() {
 }
 
 function mainGameProcessFunctions() {
+    // reset showAimDot
+    showAimDot = true
+
     // check load game file input and change warn
     document.getElementById("loadInput").addEventListener("change", () => {
         if (document.getElementById("loadInput").files?.[0]?.name.indexOf(".ccs") !== -1) {

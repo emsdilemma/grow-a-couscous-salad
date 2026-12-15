@@ -1,7 +1,7 @@
 //------------vars------------
 var stockedNotif = false
 
-// define paths
+// paths
 paths = [
     [40, 0, 12, "d"],
     [40, 120, 12, "a"],
@@ -11,8 +11,28 @@ paths = [
 const pathColour = "#3d2d13"
 const pathWidth = 40
 
+// camera
 var lastCameraX = undefined
 var lastCameraY = undefined
+
+// player facing directions
+const directions = {
+    east: 0,
+    southeast: Math.PI / 4,
+    south: Math.PI / 2,
+    southwest: (3 * Math.PI) / 4,
+    west: Math.PI,
+    northwest: -(3 * Math.PI) / 4,
+    north: -Math.PI / 2,
+    northeast: -Math.PI / 4
+}
+
+var aimDot = {
+    x: 0,
+    y: 0,
+}
+
+var showAimDot = false
 
 //------------functions------------
 function drawScreen() {
@@ -90,9 +110,40 @@ function drawScreen() {
         drawStockedNotif(store, storeName)
     }
 
+    // rotate player
+    const halfOfWidth = player.width / 2
+
+    ctx.save()
+    ctx.translate(player.x + halfOfWidth, player.y + halfOfWidth)
+
+    ctx.rotate(directions[player.facing])
+
     // draw player
     ctx.fillStyle = player.colour
-    ctx.fillRect(player.x, player.y, player.width, player.width)
+    ctx.fillRect(-halfOfWidth, -halfOfWidth, player.width, player.width)
+
+    ctx.beginPath()
+    ctx.moveTo(halfOfWidth, -halfOfWidth) // 0,0 as ctx translated to middle of player
+    ctx.lineTo(halfOfWidth, halfOfWidth)
+    ctx.strokeStyle = "#ffffff"
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    ctx.restore()
+
+    // draw aim dot
+    if (showAimDot) {
+        const playerCenterX = player.x + (player.width / 2)
+        const playerCenterY = player.y + (player.width /2 )
+
+        aimDot.x = playerCenterX + (20 * player.xMultiplier)
+        aimDot.y = playerCenterY + (20 * -player.yMultiplier)
+
+        ctx.beginPath()
+        ctx.arc(aimDot.x, aimDot.y, 2, 0, 2 * Math.PI, false)
+        ctx.fillStyle = "#b9c2ff"
+        ctx.fill()
+    }
 }
 
 function drawClock() {

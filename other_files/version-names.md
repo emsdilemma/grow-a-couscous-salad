@@ -2,7 +2,7 @@
 ## Alpha
 First working versions
 - [v: 0].A.[release: 1-inf]
-- [v: 0].A.[release]-[fix: i-inf]
+- [v: 0].A.[release]-[fix: 1-inf]
 
 Release numbers increment when there are major changes
 
